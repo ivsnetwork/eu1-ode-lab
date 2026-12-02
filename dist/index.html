@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Euler, Heun, RK4, and cumulative residual correction for ordinary differential equations. An interactive EU1 research dashboard.">
+  <meta name="theme-color" content="#112522"><title>EU1 · ODE Solver Lab</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="./" aria-label="EU1 home"><span class="brand-mark">∫</span><span>EU1<span class="brand-sub">NUMERICAL METHODS LAB</span></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Dashboard sections">
+    <button class="nav-item active" data-view="playground" aria-current="page"><span aria-hidden="true">⌁</span> Solver playground</button>
+    <button class="nav-item" data-view="archive"><span aria-hidden="true">▥</span> Benchmark archive</button>
+    <button class="nav-item" data-view="notes"><span aria-hidden="true">≡</span> Method notes</button>
+  </nav>
+  <div class="sidebar-foot"><span class="foot-tag">RESEARCH PROTOTYPE</span><p>From derivative fields<br>to evolving solutions.</p><small>IuRFR / EU1</small></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><span>Research workspace <span class="slash">/</span> <strong>ODE Solver Lab</strong></span><span class="local-badge">Runs in your browser</span></header>
+  <main>
+    <section id="view-playground">
+      <div class="page-heading"><div><p class="eyebrow">EXPLORE · SOLVE · COMPARE</p><h1>ODE Solver Lab<span class="title-dot">.</span></h1><p class="intro">See how each numerical step changes the solution.</p></div><button id="export" class="button secondary">Export CSV</button></div>
+      <div class="experiment-grid">
+        <form id="controls" class="panel controls">
+          <div class="panel-title"><h2>Set up your equation</h2><span class="tiny-label">01 / INPUT</span></div>
+          <label for="equation">Model</label>
+          <select id="equation"><option value="quadratic">Fluid · quadratic drag</option><option value="linear">Fluid · viscous relaxation</option><option value="decay">Exponential decay</option><option value="logistic">Logistic growth</option></select>
+          <div class="equation-card"><span>GOVERNING EQUATION</span><code id="formula">du/dt = a − b u |u|</code><small id="model-description">A reduced, nondimensional velocity model.</small></div>
+          <div class="field-grid"><div><label for="param-a" id="label-a">Driving force a</label><input id="param-a" type="number" min="0.1" max="5" step="0.1" value="1" required></div><div><label for="param-b" id="label-b">Drag coefficient b</label><input id="param-b" type="number" min="0.1" max="5" step="0.1" value="2" required></div></div>
+          <div class="field-grid"><div><label for="initial">Initial value</label><input id="initial" type="number" min="-5" max="5" step="0.1" value="0" required></div><div><label for="end-time">End time</label><input id="end-time" type="number" min="0.1" max="10" step="0.1" value="1" required></div></div>
+          <label for="steps" class="range-label">Number of steps <output id="steps-value" for="steps">64</output></label>
+          <input id="steps" type="range" min="8" max="512" step="8" value="64"><div class="range-caps"><span>8 · coarser</span><span>512 · finer</span></div>
+          <fieldset><legend>Compare methods</legend><div class="method-options">
+            <label><input type="checkbox" name="method" value="euler" checked><span class="swatch euler"></span>Euler</label>
+            <label><input type="checkbox" name="method" value="rk2" checked><span class="swatch rk2"></span>Heun / RK2</label>
+            <label><input type="checkbox" name="method" value="rk4"><span class="swatch rk4"></span>RK4</label>
+            <label><input type="checkbox" name="method" value="eu1" checked><span class="swatch eu1"></span>EU1 correction</label>
+            <label><input type="checkbox" name="method" value="pinn"><span class="swatch pinn"></span>Fluid PINN <span class="mini-tag">FAMILY MODEL</span></label>
+          </div></fieldset>
+          <button class="button primary" type="submit">Run simulation <span aria-hidden="true">⌁</span></button>
+          <button class="reset" type="button" id="reset">Reset parameters</button>
+          <p class="control-note">Known exact solutions provide the error reference. No solution labels are used by the solvers.</p>
+        </form>
+        <div class="results-column">
+          <div class="result-toolbar"><span id="run-status" role="status" aria-live="polite">Ready to solve</span><label for="inspect">Inspect <select id="inspect"><option value="euler">Euler</option><option value="rk2">Heun / RK2</option><option value="rk4">RK4</option><option value="eu1">EU1 correction</option><option value="pinn">Fluid PINN</option></select></label></div>
+          <div id="notices" role="status"></div>
+          <div class="metrics"><div class="metric"><span>Max. nodal error</span><strong id="metric-error">—</strong><small>against exact solution</small></div><div class="metric"><span>Step size</span><strong id="metric-step">—</strong><small id="metric-step-note">uniform time grid</small></div><div class="metric"><span>RHS evaluations</span><strong id="metric-calls">—</strong><small id="metric-calls-note">cost of this solve</small></div><div class="metric"><span>Solve time</span><strong id="metric-time">—</strong><small>median of 7 warm runs</small></div></div>
+          <article class="panel chart-panel"><div class="chart-header"><div><h2>Solution trajectory</h2><p>Numerical approximation and exact reference</p></div><span class="axis-badge">y(t)</span></div><div id="trajectory" class="chart" aria-label="Solution trajectory chart"></div><div class="chart-legend" id="legend"></div><p class="chart-help">Hover or tap the chart to inspect a time point. Error metrics use solution nodes.</p></article>
+          <article class="panel chart-panel error-panel"><div class="chart-header"><div><h2>Absolute error</h2><p>At numerical solution nodes · logarithmic scale</p></div><span class="axis-badge">|y − y exact|</span></div><div id="error-chart" class="chart small-chart" aria-label="Absolute error chart"></div></article>
+        </div>
+      </div>
+      <article class="panel comparison-panel"><div class="chart-header"><div><h2>The accuracy–cost trade-off</h2><p>Same equation, same step count. Timing reflects this browser and device.</p></div><span class="tiny-label">LIVE COMPARISON</span></div><div class="table-scroll"><table><caption class="sr-only">Live numerical method comparison</caption><thead><tr><th>Method</th><th>Max. nodal error</th><th>Nodal RMSE</th><th>RHS calls</th><th>Solve time</th></tr></thead><tbody id="comparison-body"></tbody></table></div><p class="table-note">PINN metrics are sampled on the same grid. Its training cost is separate. EU1 uses cubic dense output; the explicit baselines use linear interpolation.</p></article>
+    </section>
+    <section id="view-archive" hidden><div class="page-heading"><div><p class="eyebrow">SAVED EXPERIMENTS</p><h1>Benchmark archive<span class="title-dot">.</span></h1><p class="intro">Measured Python runs from the EU1 research prototype.</p></div><a class="button secondary" href="./data/ode_results.csv" download>Download results</a></div><div class="panel archive-intro"><h2>Keep the comparison in context</h2><p>These timings were measured in Python, not in this browser. RF2-style Picard is a custom NumPy forest adaptation with ODE feedback, not the original scikit-learn RF2. Each forest result below is the median across three seeds.</p><label for="archive-case">Test problem</label><select id="archive-case"><option value="fluid_quadratic">Fluid · quadratic drag</option><option value="fluid_linear">Fluid · viscous relaxation</option><option value="decay">Exponential decay</option><option value="logistic">Logistic growth</option><option value="coupled_rotation">Coupled rotation</option></select></div><article class="panel comparison-panel"><div class="chart-header"><div><h2>Fixed-grid comparison</h2><p>16 steps on [0, 1]. Maximum error is measured at the solution nodes.</p></div></div><div class="table-scroll"><table><thead><tr><th>Method</th><th>Max. nodal error</th><th>Dense RMSE</th><th>RHS calls</th><th>Runtime</th></tr></thead><tbody id="archive-body"></tbody></table></div></article><div class="archive-downloads"><a href="./data/fluid_results.csv" download>Fluid family results (CSV)</a><a href="./data/research_metadata.json" download>Experiment settings (JSON)</a></div></section>
+    <section id="view-notes" hidden><div class="page-heading"><div><p class="eyebrow">FORMULATION & SCOPE</p><h1>Inside the methods<span class="title-dot">.</span></h1><p class="intro">What is being solved, and what the comparison establishes.</p></div></div><div class="notes-grid">
+      <article class="panel note"><span class="note-label">EULER</span><h2>One slope per step</h2><code>yₙ₊₁ = yₙ + h F(tₙ, yₙ)</code><p>First-order explicit integration. Cheap steps, but its accumulated error can require a much finer grid. Explicit methods can become unstable for large steps.</p></article>
+      <article class="panel note"><span class="note-label">HEUN / RK2 & RK4</span><h2>More stages, higher order</h2><p>Heun averages the starting slope and an Euler-predicted endpoint slope. Classical RK4 uses four stages. They are second- and fourth-order methods respectively for sufficiently smooth problems.</p></article>
+      <article class="panel note"><span class="note-label">EU1 CORRECTION</span><h2>Correct the derivative field</h2><code>Y = yₙ + h Qg · r = F(t, Y) − g</code><p>An Euler prediction initializes a three-node derivative field. Residual corrections and a backtracking search enforce the integral equation. Integrating the quadratic field gives cubic dense output.</p><p>This is known Lobatto collocation solved iteratively, inspired by IuRFR’s derivative-space regression and cumulative reconstruction. It contains no trained ML controller. This browser view uses uniform steps; the Python solver also supports adaptive step doubling.</p></article>
+      <article class="panel note"><span class="note-label">PHYSICS-INFORMED FAMILY MODEL</span><h2>Learn the equation residual</h2><code>uθ(t; a,b) = t · Φ(t,a,b) w</code><p>A separate 128-feature tanh network enforces u(0)=0 exactly. Output weights are trained using the ODE residual, analytic time derivatives, and Gauss–Newton least squares. Hidden features are fixed.</p><p>The displayed models use seed 0 and 25 training parameter pairs in [0.5, 1.5]². Predictions are restricted to that parameter range and t ∈ [0,1]. No exact-solution labels were used for training.</p></article>
+      <article class="panel note wide"><span class="note-label">RESEARCH LIMITS</span><h2>Reduced flow models, not a full fluid simulation</h2><p>The two fluid examples model nondimensional lumped velocity under constant driving and linear or quadratic drag. They do not solve spatial fluid dynamics, pressure coupling, turbulence, or the incompressible Navier–Stokes equations. Original RF2 only integrates known derivative fields; the archived RF2-style baseline adds Picard feedback. The experiments do not establish that EU1 or the fluid model improves on RK4’s accuracy–cost trade-off.</p></article>
+    </div></section>
+    <footer>EU1 · Numerical methods research <span>Static dashboard · No data leaves your browser</span></footer>
+  </main>
+</div>
+<noscript><p class="noscript">Enable JavaScript to run the numerical solvers.</p></noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

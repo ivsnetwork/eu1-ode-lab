@@ -1,0 +1,168 @@
+{
+  "numpy": "2.5.4",
+  "convergence": {
+    "euler": 1.0193161223839076,
+    "rk2": 2.0342371117159415,
+    "rk4": 4.037612034611561,
+    "eu1_correction": 4.00089994161216
+  },
+  "protected_directories_unchanged": true,
+  "forest_baseline": "Custom NumPy RF2-style + Picard; NOT original sklearn RF2",
+  "forest_settings": {
+    "trees": 4,
+    "layers": 4,
+    "depth": 4,
+    "nodes": 17,
+    "picard_iterations": 4
+  },
+  "original_rf2": "Not run: sklearn unavailable",
+  "pinn": {
+    "width": 128,
+    "train_pairs": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.75
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        0.5,
+        1.25
+      ],
+      [
+        0.5,
+        1.5
+      ],
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.75,
+        0.75
+      ],
+      [
+        0.75,
+        1.0
+      ],
+      [
+        0.75,
+        1.25
+      ],
+      [
+        0.75,
+        1.5
+      ],
+      [
+        1.0,
+        0.5
+      ],
+      [
+        1.0,
+        0.75
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.25
+      ],
+      [
+        1.0,
+        1.5
+      ],
+      [
+        1.25,
+        0.5
+      ],
+      [
+        1.25,
+        0.75
+      ],
+      [
+        1.25,
+        1.0
+      ],
+      [
+        1.25,
+        1.25
+      ],
+      [
+        1.25,
+        1.5
+      ],
+      [
+        1.5,
+        0.5
+      ],
+      [
+        1.5,
+        0.75
+      ],
+      [
+        1.5,
+        1.0
+      ],
+      [
+        1.5,
+        1.25
+      ],
+      [
+        1.5,
+        1.5
+      ]
+    ],
+    "test_pairs": [
+      [
+        0.63,
+        1.17
+      ],
+      [
+        1.13,
+        0.91
+      ],
+      [
+        1.37,
+        0.67
+      ]
+    ],
+    "exploratory_validation_pairs": [
+      [
+        0.7,
+        0.8
+      ],
+      [
+        1.2,
+        1.3
+      ],
+      [
+        1.4,
+        0.6
+      ]
+    ],
+    "time_collocation_nodes": 25,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "labels_used": false,
+    "initial_condition": "u(0)=0"
+  },
+  "timing": "Warmup then median of 5 solves; forest once per seed; PINN median of 3 fits",
+  "caveats": [
+    "Reduced nondimensional flow ODEs, not full fluid PDEs",
+    "EU1 dense output integrates its quadratic derivative; other solvers use linear interpolation",
+    "No trained switching controller; explicit Euler/RK2/RK4 are baselines",
+    "Prototype correction solver is known Lobatto collocation solved iteratively",
+    "No stiff-solver guarantee; no extrapolation/generalization claim beyond tested parameters"
+  ]
+}
